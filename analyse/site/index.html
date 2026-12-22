@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Na de opening</title>
+<meta name="claude:search" content="Persoonlijke schaaktrainer met oefeningen uit eigen verloren partijen: op het moment van de eerste grote fout na de opening zoek je de betere zet op een tikbaar schaakbord. Daarna krijg je uitleg waarom die zet beter is, met het vervolg dat je zet voor zet afspeelt. Gegroepeerd per opening: Damegambiet, Caro-Kann en Konings-Indisch, met plannen per variant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1e7,#17110c);--ink:light-dark(#22180f,#f1e8da);--soft:light-dark(#6d5b49,#b9a790);
+--card:light-dark(#fffdf8,#221911);--line:light-dark(#e2d6c3,#3a2c20);
+--wood:#2b1d14;--woodink:#f4e9d8;--lt:#ecd8b4;--dk:#a8754f;
+--bad:#d2452f;--good:#c9961f;--goodbg:light-dark(#fbf1d6,#3a2d10);--badbg:light-dark(#fbe3dd,#3d1a13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--wood);color:var(--woodink);padding-top:max(18px,env(safe-area-inset-top,0px));padding-bottom:18px}
+header .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(26px,4.5vw,40px);font-weight:800}
+header p{margin:0;color:#cdb99d;font-size:15px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;margin-top:12px}
+nav.scroll a{flex:none;color:var(--woodink);text-decoration:none;border:1px solid #5a4330;border-radius:99px;padding:8px 14px;font-size:15px}
+nav.scroll a:focus-visible,button:focus-visible{outline:3px solid var(--good);outline-offset:2px}
+#trainer{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"b i" "b c";grid-template-rows:auto 1fr;column-gap:clamp(16px,3vw,40px);align-items:start}
+#info{grid-area:i}#bwrap{grid-area:b;position:sticky;top:12px}#ctl{grid-area:c}
+@media(max-width:820px){#trainer{grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "b" "c"}#bwrap{position:static}#title{font-size:26px;margin:2px 0 6px}.task{padding:10px 12px;font-size:16px}#ctl{margin-top:10px}}
+.crumb{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 10px}
+.crumb a{color:var(--soft)}
+#title{font-size:clamp(28px,4vw,44px);font-weight:800;margin:6px 0 10px}
+.prev{font-size:15px;color:var(--soft);margin:0 0 10px}.prev summary{cursor:pointer;min-height:32px}.prev p{margin:4px 0 0;color:var(--ink);font-weight:600}
+.boardbox{position:relative;width:100%;max-width:min(560px,calc(100vh - 140px));aspect-ratio:1;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 10px 30px #0004;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq.last::before{content:"";position:absolute;inset:0;background:#f3cf4a66}
+.sq.sel::before{content:"";position:absolute;inset:0;background:#3f8cff55}
+.sq.dot::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:#0003}
+.sq.dot.cap::after{width:88%;height:88%;background:none;border:5px solid #0003}
+.pc{position:relative;font-size:min(10.5vw,58px);line-height:1;font-family:"Segoe UI Symbol","Apple Symbols","DejaVu Sans",serif;pointer-events:none}
+.pc.w{color:#fffaf0;text-shadow:0 0 1px #000,0 0 1px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.pc.b{color:#1a1410;text-shadow:0 0 1px #fff6}
+.co{position:absolute;font-size:11px;font-weight:700;opacity:.75;pointer-events:none}
+.co.f{bottom:2px;right:4px}.co.r{top:2px;left:4px}
+.sq.l .co{color:var(--dk)}.sq.d .co{color:var(--lt)}
+svg#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.flash{position:absolute;inset:0;pointer-events:none;animation:fl .6s}
+@keyframes fl{from{background:#d2452f55}to{background:transparent}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+.task{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.task strong{font-family:Archivo,sans-serif}
+#msg{min-height:1.5em;margin:8px 0 0;font-weight:600}
+#msg.bad{color:var(--bad)}#msg.good{color:var(--good)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--wood);color:var(--woodink);border-color:var(--wood)}
+:root[data-theme=dark] button.pri{background:var(--woodink);color:var(--wood)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--woodink);color:var(--wood)}}
+button:disabled{opacity:.45;cursor:default}
+.exp{display:none}
+.exp.on{display:block}
+.blk{border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.blk h3{font-size:19px;margin:0 0 6px}
+.blk p{margin:0}
+.blk.bad{background:var(--badbg)}.blk.bad h3{color:var(--bad)}
+.blk.good{background:var(--goodbg)}
+.blk.good h3{color:light-dark(#8a6408,#e6b94a)}
+.blk.les{border:2px solid var(--ink)}
+.wc{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:6px 10px;align-items:center;font-size:15px;margin:0 0 12px}
+.wc .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.wc .bar i{display:block;height:100%}
+.line{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}
+.line button{min-height:36px;padding:0 9px;font-size:15px;font-weight:600}
+.line button.cur{background:var(--wood);color:var(--woodink)}
+.line .n{align-self:center;color:var(--soft);font-size:14px;margin-left:4px}
+.lp{display:flex;gap:8px;align-items:center;margin-top:6px}
+section h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:8px}
+section .lead{max-width:70ch;margin:0 0 18px;color:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 22px}
+.fig b{display:block;font:800 clamp(34px,5vw,50px)/1 Archivo,sans-serif}
+.fig span{font-size:15px;color:var(--soft)}
+.fig.acc b{color:var(--bad)}
+.rows{display:grid;gap:10px;max-width:900px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.row .st{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--line)}
+.row .st i{display:block;height:100%}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .st{grid-column:1/-1;order:3}}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--soft);margin:10px 0 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cats .row{grid-template-columns:minmax(0,22em) minmax(0,1fr) 3em}
+@media(max-width:600px){.cats .row{grid-template-columns:minmax(0,1fr) 3em}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px 40px}
+.grp h3{font-size:24px;margin:18px 0 6px}
+.grp h4{font:700 15px Archivo,sans-serif;color:var(--soft);margin:14px 0 4px}
+.ex{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:6px 2px;min-height:48px;font-weight:400}
+.ex .s{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700}
+.ex .s.ok{background:var(--good);border-color:var(--good);color:#fff}
+.ex .s.help{border-color:var(--good);color:var(--good)}
+.ex .t{flex:1}
+.ex .m{color:var(--soft);font-size:14px;white-space:nowrap}
+.ex.cur{background:var(--goodbg)}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.plan h3{font-size:22px;margin-bottom:8px}
+.plan h4{font:700 16px Archivo,sans-serif;margin:14px 0 4px}
+.plan p,.plan li{font-size:16px}
+.plan ul{padding-left:20px;margin:6px 0}
+.check{background:var(--wood);color:var(--woodink)}
+.check h2{color:var(--woodink)}
+.check ol{font-size:clamp(18px,2.2vw,22px);max-width:60ch;padding-left:1.3em}
+.check li{margin:0 0 8px}
+.check p{color:#cdb99d;max-width:70ch}
+footer{font-size:14px;color:var(--soft)}
+#load{padding:40px 16px;text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Na de opening</h1>
+  <p>34 oefeningen uit je eigen verloren Rapid-partijen op chess.com (StanB010)</p>
+ </div>
+ <div class="wrap"><nav class="scroll" aria-label="Secties">
+  <a href="#oefenen">Oefenen</a><a href="#analyse">Wat de analyse laat zien</a><a href="#lijst">Alle oefeningen</a><a href="#plannen">Plannen per opening</a><a href="#check">Denkroutine</a>
+ </nav></div>
+</header>
+
+<main>
+<section class="band" id="oefenen"><div class="wrap">
+ <div id="load">Oefeningen laden…</div>
+ <div id="trainer" hidden>
+  <div id="info">
+   <div class="crumb" id="crumb"></div>
+   <h2 id="title"></h2>
+   <details class="prev"><summary>Partij tot nu toe</summary><p id="prev"></p></details>
+   <div class="task" id="task"></div>
+  </div>
+  <div id="bwrap">
+   <div class="boardbox"><div id="board" role="grid" aria-label="Schaakbord"></div><svg id="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg></div>
+  </div>
+  <div id="ctl">
+   <div id="msg" role="status"></div>
+   <div class="btns">
+    <button id="show">Toon oplossing</button>
+    <button id="reset">Beginstelling</button>
+    <button id="next" class="pri">Volgende oefening →</button>
+   </div>
+   <div class="exp" id="exp">
+    <div class="wc" id="wc"></div>
+    <div class="blk bad"><h3 id="hBad"></h3><p id="tBad"></p>
+     <div class="line" id="lBad"></div></div>
+    <div class="blk good"><h3 id="hGood"></h3><p id="tGood"></p>
+     <div class="line" id="lGood"></div>
+     <p id="tNext" style="margin-top:8px"></p></div>
+    <div class="lp"><button id="back" aria-label="Zet terug">◀</button><button id="fwd" aria-label="Zet vooruit">▶</button><span id="lpinfo" class="n"></span></div>
+    <div class="blk les" style="margin-top:14px"><h3>Onthoud</h3><p id="tLes"></p></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="analyse" style="background:var(--card)"><div class="wrap">
+ <h2>Je verliest niet op theorie, maar op toezicht</h2>
+ <p class="lead" id="alead"></p>
+ <div class="figs" id="figs"></div>
+ <h3 style="font-size:22px;margin:8px 0 10px">Resultaten per opening sinds je weer boven de 700 kwam</h3>
+ <div class="rows" id="byop"></div>
+ <div class="key"><span><i style="background:var(--good)"></i>winst</span><span><i style="background:var(--soft)"></i>remise</span><span><i style="background:var(--bad)"></i>verlies</span></div>
+ <h3 style="font-size:22px;margin:28px 0 10px">Wat ging er mis bij de 34 sleutelmomenten?</h3>
+ <div class="rows cats" id="cats"></div>
+</div></section>
+
+<section class="band" id="lijst"><div class="wrap">
+ <h2>Alle oefeningen</h2>
+ <p class="lead">Gesorteerd per opening en variant. Een gevuld rondje betekent: in één keer goed. Een open gouden rondje: opgelost met hulp. Je voortgang wordt alleen in deze browser bewaard.</p>
+ <div class="two" id="groups"></div>
+</div></section>
+
+<section class="band" id="plannen" style="background:var(--card)"><div class="wrap">
+ <h2>Hoe speel je verder na de opening?</h2>
+ <p class="lead">Per opening de standaardplannen voor het middenspel, plus de valkuilen die in je eigen partijen terugkwamen.</p>
+ <div class="two">
+  <div class="plan">
+   <h3>Wit: Damegambiet geweigerd</h3>
+   <h4>2...e6 (Orthodox)</h4>
+   <ul>
+    <li>Opstelling: Pc3, Pf3, Lg5 (of Lf4), e3, Ld3, O-O, Dc2. Houd de spanning op d5 en c4 zo lang mogelijk vast.</li>
+    <li>Na cxd5 exd5 ontstaat de Carlsbad-structuur. Plan: de <b>minderheidsaanval</b> Tb1, b4-b5, zodat zwart een zwakke pion op c6 krijgt. Je paard gaat naar e5.</li>
+    <li>Speelt zwart passief, dan breek je met e3-e4 in het centrum (na Dc2, Td1 en Te1).</li>
+    <li>Staat zwarts loper op d6 en is e7 bezet? Kijk dan naar <b>c4-c5</b>: die loper wordt ingesloten (oefening "Zet de loper klem").</li>
+   </ul>
+   <h4>2...c6 (Slavisch)</h4>
+   <ul>
+    <li>3.Pf3 Pf6 4.Pc3. Na ...dxc4 speel je a4 (tegen ...b5), daarna e3 en Lxc4, of e4.</li>
+    <li>Tegen ...Lf5: e3, Ld3 om de goede loper te ruilen, of Db3 met druk op b7. Ph4 jaagt op de loper.</li>
+    <li>Een zwart paard op e4 verjaag je met Pd2 of f3. Pas op voor aftrekaanvallen van de loper f5 erachter.</li>
+    <li>Na een pionwinst op d5: controleer schaakjes als Da5+ en Db4+.</li>
+   </ul>
+   <h4>Andere antwoorden</h4>
+   <ul>
+    <li>2...Pf6 of 2...Lf5: speel cxd5 en Db3 (druk op b7 en d5), maar pak de pion op b7 pas als je koning veilig staat.</li>
+    <li>Albin 2...e5: 3.dxe5 d4 4.Pf3 Pc6 5.g3, Lg2, O-O, Pbd2. Speel nooit 4.e3?, wegens de bekende valstrik ...Lb4+ en ...dxe3.</li>
+    <li>Met een open g-lijn voor je eigen koning (na gxf3): eerst Kh1 en Tg1.</li>
+   </ul>
+  </div>
+  <div class="plan">
+   <h3>Zwart tegen 1.e4: Caro-Kann</h3>
+   <h4>Doorschuifvariant 3.e5</h4>
+   <ul>
+    <li>3...Lf5 (de loper vóór ...e6 naar buiten), daarna ...e6, ...c5, ...Pc6, ...Db6 en ...Pe7-f5 of ...Ph6-f5.</li>
+    <li>Het plan is <b>druk op d4</b>. Tel steeds aanvallers tegen verdedigers. Win je de telling, ruil dan met cxd4 en sla.</li>
+    <li>Later breek je met ...f6 tegen de pion op e5.</li>
+    <li>Speelt wit vroeg f4/g4 of f3/g4, kijk dan naar <b>Dh4+</b>.</li>
+    <li>Na Ld3 ruil je met ...Lxd3: dan ben je je 'slechte' loper kwijt en sta je goed.</li>
+   </ul>
+   <h4>Ruilvariant 3.exd5 cxd5 (met Ld3 of Lb5+)</h4>
+   <ul>
+    <li>Ontwikkel met ...Pc6, ...Pf6, ...Lg4 of ...Lf5, ...e6, ...Ld6 en O-O.</li>
+    <li>Plan: de minderheidsaanval in spiegelbeeld, met ...b5-b4 tegen wits pion op c3.</li>
+    <li>Zet ...e6 vóór ...e5. Houd d5 gedekt met een pion.</li>
+   </ul>
+   <h4>Panov 4.c4</h4>
+   <ul>
+    <li>4...Pf6 5.Pc3 e6 (of ...Pc6). Wit krijgt vaak een geïsoleerde pion op d4.</li>
+    <li>Blokkeer hem op d5, belaag hem met ...Pc6, ...Pf5 en ...Td8, en ruil stukken: elk geruild stuk maakt de pion zwakker.</li>
+    <li>Pak d4 pas als Da4+ of Lb5+ niets oplevert.</li>
+   </ul>
+   <h4>Klassiek 3.Pc3 / 3.Pd2 en Twee paarden</h4>
+   <ul>
+    <li>Na 3...dxe4 4.Pxe4 is 4...Lf5 het eenvoudigst. Na 4...Pf6 5.Pxf6+ exf6: rokeer snel en let op de batterij dame + loper richting h7.</li>
+    <li>Tegen 2.Pc3 d5 3.Pf3: 3...Lg4 4.h3 Lxf3 5.Dxf3 e6. Speel solide, niet ...e5.</li>
+    <li>Een wit paard aan de rand (Pa4) kun je met ...b5 insluiten.</li>
+   </ul>
+  </div>
+  <div class="plan">
+   <h3>Zwart tegen 1.d4: Konings-Indisch</h3>
+   <ul>
+    <li>Opstelling: ...Pf6, ...g6, ...Lg7, ...O-O, ...d6. De loper op g7 is je kanon op de lange diagonaal.</li>
+    <li>Tegen c4/Pc3/e4: <b>...e5</b>. Sluit wit met d5, dan speel je ...Pe8 of ...Pd7, gevolgd door ...f5 en een aanval op de koningsvleugel. Opent wit het centrum, dan gaan je stukken naar c6 en e5.</li>
+    <li>Alternatief is <b>...c5</b>. Na d5 ontstaat een Benoni-structuur met ...e6, ...exd5 en spel op de damevleugel (...a6, ...b5).</li>
+    <li>Tegen het Londen-systeem (Lf4): ...d6 met ...Pbd7 en ...e5, of ...c5 met ...Db6 (druk op b2).</li>
+    <li>Tegen e3, Ld3 en f4 (Stonewall-achtig): sluit het centrum niet zelf; reageer op e3-e4 met een ruil in het centrum. Open nooit de h-lijn naar je eigen koning.</li>
+    <li>Speelt wit b3, kijk dan naar ...d5, ...Pd5 en ...Ph5 om de lange diagonaal open te maken.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band check" id="check"><div class="wrap">
+ <h2>Denkroutine vóór elke zet</h2>
+ <p>Bij 22 van de 34 momenten had deze routine van tien seconden de partij gered. Rapid geeft je die tijd.</p>
+ <ol>
+  <li><b>Wat dreigt hij?</b> Kijk naar zijn laatste zet: welke schaakjes, slagen en aanvallen heeft hij nu?</li>
+  <li><b>Staat na mijn zet alles gedekt?</b> Tel bij elk aangevallen stuk de aanvallers en verdedigers, ook de verre lopers en de dame achteraan op een lijn.</li>
+  <li><b>Wat kan hij na mijn zet?</b> Denk aan schaak + aanval (Da4+, Da5+, Dh4+), vorken en penningen.</li>
+  <li><b>Heb ik zelf iets?</b> Schaakjes, slagen, aanvallen. Kan ik een stuk insluiten of een verdediger weglokken?</li>
+ </ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ Analyse met Stockfish 16 (diepte 16 voor alle zetten, diepte 20 voor de oefeningen) van je Rapid-partijen sinds 21 november 2026. Winkans is berekend met dezelfde formule als Lichess. De partijen komen van de openbare chess.com-API.
+</div></footer>
+</main>
+
+<script>
+{
+const G={qg:"Damegambiet (wit)",ck:"Caro-Kann (zwart)",kid:"Konings-Indisch (zwart)"};
+const CAT={A:"Stuk of pion ongedekt gelaten / slecht geteld",B:"Dreiging van de tegenstander niet gezien",C:"Winnende kans gemist",D:"Plan, centrum of koningsveiligheid"};
+const P={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D,items=[],cur=null,S={sel:null,solved:false,tries:0,line:null,idx:-1,which:null};
+let prog={};
+try{prog=JSON.parse(localStorage.getItem("nadeopening.v1")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("nadeopening.v1",JSON.stringify(prog))}catch(e){}};
+
+function parseFen(f){const b={};const rows=f.split(" ")[0].split("/");rows.forEach((r,i)=>{let c=0;for(const ch of r){if(/\d/.test(ch))c+=+ch;else{b["abcdefgh"[c]+(8-i)]=ch;c++}}});return b}
+const sqName=(f,r)=>"abcdefgh"[f]+(r+1);
+
+function draw(fen,last,arrows){
+  const flip=cur.color==="b",b=parseFen(fen),el=$("board");let h="";
+  for(let i=0;i<64;i++){
+    const r=flip?Math.floor(i/8):7-Math.floor(i/8),f=flip?7-i%8:i%8,s=sqName(f,r),p=b[s];
+    const cls=["sq",(f+r)%2?"l":"d"];
+    if(last&&(last.slice(0,2)===s||last.slice(2,4)===s))cls.push("last");
+    if(S.sel===s)cls.push("sel");
+    if(S.targets&&S.targets.includes(s))cls.push("dot",p?"cap":"");
+    let inner=p?`<span class="pc ${p===p.toUpperCase()?"w":"b"}">${P[p.toUpperCase()]}\uFE0E</span>`:"";
+    if(i%8===0)inner+=`<span class="co r">${r+1}</span>`;
+    if(i>=56)inner+=`<span class="co f">${"abcdefgh"[f]}</span>`;
+    h+=`<div class="${cls.join(" ")}" data-s="${s}" role="gridcell" aria-label="${s}${p?" "+p:""}">${inner}</div>`;
+  }
+  el.innerHTML=h;
+  const svg=$("arrows");
+  svg.innerHTML=`<defs>${["bad","good"].map(k=>`<marker id="m${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--${k})"/></marker>`).join("")}</defs>`+
+   (arrows||[]).map(([u,k])=>{const c=s=>{let f="abcdefgh".indexOf(s[0]),r=+s[1]-1;if(flip){f=7-f;r=7-r}return[f*100+50,(7-r)*100+50]};const[a,b2]=[c(u.slice(0,2)),c(u.slice(2,4))];const dx=b2[0]-a[0],dy=b2[1]-a[1],L=Math.hypot(dx,dy),e=[b2[0]-dx/L*30,b2[1]-dy/L*30];return`<line x1="${a[0]}" y1="${a[1]}" x2="${e[0]}" y2="${e[1]}" stroke="var(--${k})" stroke-width="20" stroke-linecap="round" opacity=".85" marker-end="url(#m${k})"/>`}).join("");
+}
+
+function moveLabel(idx,start,color){ // nummer voor zet idx in een lijn die begint op ply start
+  const ply=start+idx,n=Math.floor(ply/2)+1;return ply%2===0?n+".":(idx===0?n+"…":"")}
+function lineHtml(line,start,which){
+  return line.map((m,i)=>`<span class="n">${moveLabel(i,start)}</span><button data-w="${which}" data-i="${i}">${esc(m.san)}</button>`).join("");
+}
+
+function open(id,push){
+  cur=items.find(x=>x.id===id)||items[0];
+  S={sel:null,targets:null,solved:false,tries:0,line:null,idx:-1,which:null};
+  const me=cur.color==="w"?"wit":"zwart",num=cur.moveno+(cur.color==="w"?".":"…");
+  $("crumb").innerHTML=`<span>${esc(G[cur.group])}</span><span>${esc(cur.sub)}</span><span>zet ${cur.moveno}</span><span>tegenstander ${esc(cur.opp)}</span><a href="${esc(cur.url)}" target="_blank" rel="noopener">partij op chess.com</a>`;
+  $("title").textContent=cur.title;
+  const mv=cur.prev.map((s,i)=>(i%2===0?(i/2+1)+".":"")+s).join(" ");
+  $("prev").textContent=mv;
+  $("task").innerHTML=`Je speelt met <strong>${me}</strong>. In de partij speelde je hier <strong style="color:var(--bad)">${esc(num+cur.played)}</strong>, en daarna ging het mis. <strong>Vind een betere zet.</strong> Tik op een stuk en daarna op het doelveld. De rode pijl is je partijzet.`;
+  $("msg").textContent="";$("msg").className="";
+  $("exp").classList.remove("on");$("show").disabled=false;
+  draw(cur.fen,cur.last,[[cur.playedUci,"bad"]]);
+  renderList();
+  if(push!==false&&location.hash!=="#oef-"+cur.id)history.replaceState(null,"","#oef-"+cur.id);
+  window.claude?.hot?.snapshot?.(()=>({id:cur.id}));
+}
+
+function reveal(how){
+  S.solved=true;$("show").disabled=true;
+  if(!prog[cur.id])prog[cur.id]=how;save();renderList();
+  const num=cur.moveno+(cur.color==="w"?".":"…");
+  $("wc").innerHTML=[["Voor je zet",cur.wcBefore,"var(--good)"],["Na "+num+cur.played,cur.wcAfter,"var(--bad)"]].map(([l,v,c])=>`<span>${esc(l)}</span><span class="bar"><i style="width:${v}%;background:${c}"></i></span><b>${v}%</b>`).join("")+`<span></span><span style="grid-column:2/4;color:var(--soft);font-size:14px">Je winkans volgens Stockfish (bij de beste zet ${esc(num+cur.best)})</span>`;
+  $("hBad").textContent=`Waarom ${num}${cur.played} niet goed is`;
+  $("tBad").textContent=cur.fout;
+  $("lBad").innerHTML=lineHtml(cur.refLine,cur.ply,"ref");
+  $("hGood").textContent=`Waarom ${num}${cur.best} beter is`;
+  $("tGood").textContent=cur.beter;
+  $("lGood").innerHTML=lineHtml(cur.bestLine,cur.ply,"best");
+  $("tNext").innerHTML=`<b>Vervolg:</b> ${esc(cur.vervolg)}`;
+  $("tLes").textContent=cur.les;
+  $("exp").classList.add("on");
+  setLine("best",0);
+}
+
+function setLine(which,i){
+  const L=which==="ref"?cur.refLine:cur.bestLine;
+  S.which=which;S.idx=Math.max(-1,Math.min(L.length-1,i));S.sel=null;S.targets=null;
+  document.querySelectorAll(".line button").forEach(b=>b.classList.toggle("cur",b.dataset.w===which&&+b.dataset.i===S.idx));
+  if(S.idx<0){draw(cur.fen,cur.last,[[which==="ref"?cur.playedUci:cur.accept[0],which==="ref"?"bad":"good"]])}
+  else draw(L[S.idx].fen,L[S.idx].uci);
+  $("lpinfo").textContent=(which==="ref"?"Lijn na je partijzet":"Lijn na de betere zet")+` · zet ${S.idx+1} van ${L.length}`;
+  $("back").disabled=S.idx<0;$("fwd").disabled=S.idx>=L.length-1;
+}
+
+function tap(s){
+  if(S.solved)return;
+  const b=parseFen(cur.fen),p=b[s],mine=p&&((p===p.toUpperCase())===(cur.color==="w"));
+  if(S.sel&&S.targets.includes(s)){
+    const u=S.sel+s;const full=cur.legal.find(m=>m.startsWith(u));
+    S.sel=null;S.targets=null;attempt(full);return}
+  if(mine){S.sel=s;S.targets=cur.legal.filter(m=>m.startsWith(s)).map(m=>m.slice(2,4))}
+  else{S.sel=null;S.targets=null}
+  draw(cur.fen,cur.last,[[cur.playedUci,"bad"]]);
+}
+function attempt(u){
+  const m=$("msg");
+  if(cur.accept.some(a=>a.slice(0,4)===u.slice(0,4))){
+    m.textContent=S.tries?"Goed gevonden!":"Goed! In één keer gevonden.";m.className="good";
+    reveal(S.tries?"help":"ok");return}
+  S.tries++;
+  if(u.slice(0,4)===cur.playedUci.slice(0,4)){m.textContent="Dat is de zet uit je partij, en juist die ging mis. Probeer iets anders.";}
+  else m.textContent=S.tries>=2?"Nog niet de sterkste zet. Denk aan de denkroutine onderaan, of kies 'Toon oplossing'.":"Niet de sterkste zet. Kijk eerst: wat dreigt de tegenstander, en wat staat er los?";
+  m.className="bad";
+  const f=document.createElement("div");f.className="flash";document.querySelector(".boardbox").appendChild(f);setTimeout(()=>f.remove(),650);
+  draw(cur.fen,cur.last,[[cur.playedUci,"bad"]]);
+}
+
+function renderList(){
+  const by={};items.forEach(x=>{(by[x.group]??={});(by[x.group][x.sub]??=[]).push(x)});
+  $("groups").innerHTML=Object.keys(G).map(g=>`<div class="grp"><h3>${G[g]}</h3>${Object.entries(by[g]||{}).map(([sub,xs])=>`<h4>${esc(sub)}</h4>${xs.map(x=>{const st=prog[x.id];return`<button class="ex${cur&&cur.id===x.id?" cur":""}" data-id="${x.id}"><span class="s ${st||""}">${st==="ok"?"✓":st==="help"?"✓":""}</span><span class="t">${esc(x.title)}</span><span class="m">zet ${x.moveno} · ${esc(x.played)}</span></button>`}).join("")}`).join("")}</div>`).join("");
+}
+
+function renderStats(){
+  const s=D.stats,done=Object.keys(prog).length;
+  $("alead").textContent=`Sinds ${s.since} speelde je ${s.total} Rapid-partijen: ${s.win} winst, ${s.draw} remise, ${s.loss} verlies. Alle ${s.analysed} verloren partijen in je eigen openingen (Damegambiet geweigerd, Caro-Kann, Konings-Indisch) zijn zet voor zet met Stockfish geanalyseerd, ook de partijen zonder chess.com-analyse. De eerste grote fout na de opening valt gemiddeld rond zet 12. Bijna altijd is dat geen gat in je openingskennis, maar een gemist tactisch detail.`;
+  $("figs").innerHTML=[[s.total,"Rapid-partijen geanalyseerd"],[s.analysed,"verliespartijen zet voor zet doorgerekend"],["12","gemiddelde zet van de eerste grote fout"],[s.cats.A+s.cats.B+"/34","fouten door gemiste dreiging of ongedekt stuk",1],[done+"/34","oefeningen opgelost"]].map(([v,l,a])=>`<div class="fig${a?" acc":""}"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("byop").innerHTML=s.byOpening.map(o=>{const t=o.win+o.draw+o.loss,p=v=>v/t*100;return`<div class="row"><span>${esc(o.name)}</span><span class="st"><i style="width:${p(o.win)}%;background:var(--good)"></i><i style="width:${p(o.draw)}%;background:var(--soft)"></i><i style="width:${p(o.loss)}%;background:var(--bad)"></i></span><span>${o.win}–${o.draw}–${o.loss}</span></div>`}).join("");
+  const mx=Math.max(...Object.values(s.cats));
+  $("cats").innerHTML=Object.entries(s.cats).map(([k,v])=>`<div class="row"><span>${CAT[k]}</span><span class="st" style="background:none"><i style="width:${v/mx*100}%;background:${k==="C"?"var(--good)":k==="D"?"var(--soft)":"var(--bad)"}"></i></span><b>${v}</b></div>`).join("");
+}
+
+document.addEventListener("click",e=>{
+  const sq=e.target.closest(".sq");if(sq){if(S.solved)return;tap(sq.dataset.s);return}
+  const lb=e.target.closest(".line button");if(lb){setLine(lb.dataset.w,+lb.dataset.i);return}
+  const ex=e.target.closest(".ex");if(ex){open(+ex.dataset.id);$("oefenen").scrollIntoView({behavior:"smooth"});return}
+});
+$("show").onclick=()=>{$("msg").textContent="";reveal("help")};
+$("reset").onclick=()=>{if(S.solved)setLine(S.which||"best",-1);else{S.sel=null;S.targets=null;draw(cur.fen,cur.last,[[cur.playedUci,"bad"]])}};
+$("next").onclick=()=>{const i=items.indexOf(cur);const nxt=items.slice(i+1).concat(items.slice(0,i)).find(x=>!prog[x.id])||items[(i+1)%items.length];open(nxt.id);$("oefenen").scrollIntoView({behavior:"smooth"})};
+$("back").onclick=()=>setLine(S.which,S.idx-1);
+$("fwd").onclick=()=>setLine(S.which,S.idx+1);
+addEventListener("keydown",e=>{if(!S.solved||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="ArrowLeft")setLine(S.which,S.idx-1);if(e.key==="ArrowRight")setLine(S.which,S.idx+1)});
+addEventListener("hashchange",()=>{const m=location.hash.match(/^#oef-(\d+)$/);if(m&&(!cur||+m[1]!==cur.id))open(+m[1],false)});
+addEventListener("claude:export",e=>e.detail.setRows("#groups",items.map(x=>({Opening:G[x.group],Variant:x.sub,Titel:x.title,Zet:x.moveno,Gespeeld:x.played,Beter:x.best,Waarom:x.fout,Uitleg:x.beter,Les:x.les,Partij:x.url,Status:prog[x.id]||"open"}))));
+
+fetch("data.json").then(r=>r.json()).then(d=>{
+  D=d;items=d.items;$("load").remove();$("trainer").hidden=false;renderStats();
+  const m=location.hash.match(/^#oef-(\d+)$/);
+  const start=h=>{const id=h?.id??(m?+m[1]:(items.find(x=>!prog[x.id])||items[0]).id);open(id)};
+  window.claude?.hot?.ready?window.claude.hot.ready(d=>start(d)):start(null);
+}).catch(()=>{$("load").textContent="De oefeningen konden niet geladen worden. Herlaad de pagina."});
+}
+</script>
+</body>
+</html>
